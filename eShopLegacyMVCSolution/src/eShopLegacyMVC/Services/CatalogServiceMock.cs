@@ -1,6 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using eShopLegacyMVC.Models;
 using eShopLegacyMVC.Models.Infrastructure;
 using eShopLegacyMVC.ViewModel;
@@ -9,16 +6,16 @@ namespace eShopLegacyMVC.Services
 {
     public class CatalogServiceMock : ICatalogService
     {
-        private List<CatalogItem> catalogItems;
+        private readonly List<CatalogItem> _catalogItems;
 
         public CatalogServiceMock()
         {
-            catalogItems = new List<CatalogItem>(PreconfiguredData.GetPreconfiguredCatalogItems());
+            _catalogItems = new List<CatalogItem>(PreconfiguredData.GetPreconfiguredCatalogItems());
         }
 
         public PaginatedItemsViewModel<CatalogItem> GetCatalogItemsPaginated(int pageSize = 10, int pageIndex = 0)
         {
-            var items = ComposeCatalogItems(catalogItems);
+            var items = ComposeCatalogItems(_catalogItems);
             
             var itemsOnPage = items
                 .OrderBy(c => c.Id)
@@ -30,9 +27,9 @@ namespace eShopLegacyMVC.Services
                 pageIndex, pageSize, items.Count, itemsOnPage);
         }
 
-        public CatalogItem FindCatalogItem(int id)
+        public CatalogItem? FindCatalogItem(int id)
         {
-            return catalogItems.FirstOrDefault(x => x.Id == id);
+            return _catalogItems.FirstOrDefault(x => x.Id == id);
         }
 
         public IEnumerable<CatalogType> GetCatalogTypes()
@@ -47,9 +44,9 @@ namespace eShopLegacyMVC.Services
 
         public void CreateCatalogItem(CatalogItem catalogItem)
         {
-            var maxId = catalogItems.Max(i => i.Id);
+            var maxId = _catalogItems.Max(i => i.Id);
             catalogItem.Id = ++maxId;
-            catalogItems.Add(catalogItem);
+            _catalogItems.Add(catalogItem);
         }
 
         public void UpdateCatalogItem(CatalogItem modifiedItem)
@@ -57,17 +54,13 @@ namespace eShopLegacyMVC.Services
             var originalItem = FindCatalogItem(modifiedItem.Id);
             if (originalItem != null)
             {
-                catalogItems[catalogItems.IndexOf(originalItem)] = modifiedItem;
+                _catalogItems[_catalogItems.IndexOf(originalItem)] = modifiedItem;
             }
         }
 
         public void RemoveCatalogItem(CatalogItem catalogItem)
         {
-            catalogItems.Remove(catalogItem);
-        }
-
-        public void Dispose()
-        {
+            _catalogItems.Remove(catalogItem);
         }
 
         private List<CatalogItem> ComposeCatalogItems(List<CatalogItem> items)
@@ -78,7 +71,6 @@ namespace eShopLegacyMVC.Services
             items.ForEach(i => i.CatalogType = catalogTypes.First(b => b.Id == i.CatalogTypeId));
 
             return items;
-            ;
         }
     }
 }
